@@ -11,7 +11,9 @@ interface VideoInfo {
   ffmpegAvailable: boolean;
 }
 
-const API = "http://localhost:3001";
+// Rutas relativas: en Vercel /api se enruta al servicio backend;
+// en desarrollo local, Vite reenvía /api al backend (ver vite.config.ts).
+const API = "";
 
 function extractUrl(value: string) {
   return value.match(/<iframe\b[^>]*\bsrc=["']([^"']+)["']/i)?.[1] ?? value.trim();

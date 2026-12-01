@@ -11,7 +11,9 @@ app.use(cors({ origin: /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/ }));
 app.use(express.json());
 app.use((req, res, next) => {
   const origin = req.get("origin");
-  if (origin && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+  // Permitimos localhost y peticiones del mismo dominio (frontend servido por Vercel).
+  const sameOrigin = origin ? new URL(origin).host === req.get("host") : false;
+  if (origin && !sameOrigin && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
     res.status(403).json({ error: "Solo se permite acceso desde la aplicación local." });
     return;
   }
@@ -167,5 +169,11 @@ function runYtDlp(args: string[]): Promise<string> {
   });
 }
 
-app.listen(3001, "127.0.0.1", () => console.log("✅ API en http://localhost:3001"));
+// En Vercel la app se exporta y la plataforma la ejecuta como función;
+// en local seguimos levantando el servidor en el puerto 3001.
+if (!process.env.VERCEL) {
+  app.listen(3001, "127.0.0.1", () => console.log("✅ API en http://localhost:3001"));
+}
+
+export default app;
 
