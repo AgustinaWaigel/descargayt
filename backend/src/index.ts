@@ -28,8 +28,19 @@ app.use((req, res, next) => {
   next();
 });
 
+// Cookies de una cuenta (p. ej. YouTube) para evitar el bloqueo "not a bot" en servidores.
+// En Render se cargan como Secret File "cookies.txt" (queda en /etc/secrets, solo lectura);
+// yt-dlp necesita escribir el archivo, así que trabajamos sobre una copia temporal.
+const COOKIES_SOURCE = process.env.YTDLP_COOKIES_FILE ?? "/etc/secrets/cookies.txt";
+let COOKIES_FILE: string | null = null;
+if (fs.existsSync(COOKIES_SOURCE)) {
+  COOKIES_FILE = path.join(os.tmpdir(), "yt-dlp-cookies.txt");
+  fs.copyFileSync(COOKIES_SOURCE, COOKIES_FILE);
+  console.log("🍪 Usando cookies de", COOKIES_SOURCE);
+}
+
 function sessionArgs(url: string, browser: unknown): string[] {
-  if (browser === undefined || browser === "none") return [];
+  if (browser === undefined || browser === "none") return COOKIES_FILE ? ["--cookies", COOKIES_FILE] : [];
   if (browser !== "edge" && browser !== "firefox") throw new Error("INVALID_BROWSER");
   const hostname = new URL(url).hostname.toLowerCase();
   if (hostname !== "instagram.com" && !hostname.endsWith(".instagram.com")) {
@@ -42,7 +53,8 @@ function sessionArgs(url: string, browser: unknown): string[] {
 // expone el ejecutable en el PATH.
 const IS_WIN = process.platform === "win32";
 const YTDLP_CMD = IS_WIN ? "python" : "yt-dlp";
-const YTDLP_BASE_ARGS = IS_WIN ? ["-m", "yt_dlp"] : [];
+// YouTube necesita un motor de JavaScript; usamos Node, que ya está disponible.
+const YTDLP_BASE_ARGS = [...(IS_WIN ? ["-m", "yt_dlp"] : []), "--js-runtimes", "node"];
 
 const DOWNLOAD_DIR = path.join(os.tmpdir(), "yt-downloads");
 if (!fs.existsSync(DOWNLOAD_DIR)) fs.mkdirSync(DOWNLOAD_DIR, { recursive: true });
@@ -139,7 +151,9 @@ function describeError(error: unknown): string {
   if (/decrypt|DPAPI/i.test(message)) return "Windows no permitió descifrar las cookies de Edge. Esta instalación no puede usar esa sesión automáticamente.";
   if (/could not find.*cookie|could not find.*profile/i.test(message)) return "No se encontró la sesión de Edge. Iniciá sesión en Instagram en el perfil predeterminado de Edge.";
   if (/not a bot|confirm you.?re not/i.test(message)) {
-    return "YouTube bloqueó la consulta desde el servidor (detección de bots). Probá con otro sitio o usá la aplicación en tu computadora.";
+    return COOKIES_FILE
+      ? "YouTube bloqueó la consulta aunque el servidor usa cookies. Puede que hayan vencido: exportalas de nuevo y actualizá el Secret File en Render."
+      : "YouTube bloqueó la consulta desde el servidor (detección de bots). Cargá un archivo de cookies en Render o usá la aplicación en tu computadora.";
   }
   if (/logged.in|login required|sign in|--cookies|private video/i.test(message)) {
     return "El proveedor solicita una sesión válida. Para Instagram, activá Usar mi sesión de Edge y verificá que esa cuenta pueda ver el video. Si ya está activada, no se pudo autenticar con esa sesión.";

@@ -6,3 +6,5 @@ dist/
 .env.*
 .vercel/
 
+cookies.txt
+*cookies*.txt
