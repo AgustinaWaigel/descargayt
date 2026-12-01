@@ -21,6 +21,13 @@ app.use(cors({ origin: (origin, callback) => callback(null, !origin || isAllowed
 app.use(express.json());
 app.use((req, res, next) => {
   const origin = req.get("origin");
+  // Pedidos que llegan desde internet (túnel de Tailscale Funnel o proxy): solo se aceptan
+  // si vienen del frontend publicado. Los locales siguen funcionando como antes.
+  const viaTunnel = Boolean(req.get("tailscale-funnel-request") || req.get("x-forwarded-for"));
+  if (viaTunnel && (!origin || !FRONTEND_ORIGINS.includes(origin))) {
+    res.status(403).json({ error: "Acceso no permitido." });
+    return;
+  }
   if (origin && !isAllowedOrigin(origin)) {
     res.status(403).json({ error: "Solo se permite acceso desde la aplicación local." });
     return;
