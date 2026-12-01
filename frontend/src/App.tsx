@@ -11,9 +11,9 @@ interface VideoInfo {
   ffmpegAvailable: boolean;
 }
 
-// Rutas relativas: en Vercel /api se enruta al servicio backend;
-// en desarrollo local, Vite reenvía /api al backend (ver vite.config.ts).
-const API = "";
+// En producción, VITE_API_URL apunta al backend en Render (p. ej. https://descargayt-backend.onrender.com).
+// En desarrollo queda vacía y Vite reenvía /api al backend local (ver vite.config.ts).
+const API = (import.meta.env.VITE_API_URL ?? "").replace(/\/+$/, "");
 
 function extractUrl(value: string) {
   return value.match(/<iframe\b[^>]*\bsrc=["']([^"']+)["']/i)?.[1] ?? value.trim();

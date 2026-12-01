@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: descargayt-backend
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: free
+    envVars:
+      # URL del frontend en Vercel, p. ej. https://tu-app.vercel.app
+      # (varias separadas por coma). Se carga en el panel de Render.
+      - key: FRONTEND_URL
+        sync: false
