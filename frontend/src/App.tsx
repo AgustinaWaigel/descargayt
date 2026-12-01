@@ -83,7 +83,7 @@ export default function App() {
       setFormat(data.videoFormats[0]?.format ?? (data.hasAudio ? "mp3" : ""));
       setQuality("best");
     } catch (e) {
-      setError(e instanceof TypeError ? "No se pudo conectar con el servidor. Comprobá que el backend esté encendido." : e instanceof Error ? e.message : "Error desconocido");
+      setError(e instanceof TypeError ? "No se pudo conectar con el servidor. Si estuvo inactivo puede tardar hasta un minuto en despertar: esperá y volvé a intentar." : e instanceof Error ? e.message : "Error desconocido");
     } finally {
       setLoading(false);
     }

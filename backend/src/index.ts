@@ -138,6 +138,9 @@ function describeError(error: unknown): string {
   if (/could not copy.*cookie|database is locked/i.test(message)) return "Edge está bloqueando sus cookies. Cerrá Edge por completo y abrí esta aplicación en otro navegador para volver a intentar.";
   if (/decrypt|DPAPI/i.test(message)) return "Windows no permitió descifrar las cookies de Edge. Esta instalación no puede usar esa sesión automáticamente.";
   if (/could not find.*cookie|could not find.*profile/i.test(message)) return "No se encontró la sesión de Edge. Iniciá sesión en Instagram en el perfil predeterminado de Edge.";
+  if (/not a bot|confirm you.?re not/i.test(message)) {
+    return "YouTube bloqueó la consulta desde el servidor (detección de bots). Probá con otro sitio o usá la aplicación en tu computadora.";
+  }
   if (/logged.in|login required|sign in|--cookies|private video/i.test(message)) {
     return "El proveedor solicita una sesión válida. Para Instagram, activá Usar mi sesión de Edge y verificá que esa cuenta pueda ver el video. Si ya está activada, no se pudo autenticar con esa sesión.";
   }
